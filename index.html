@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart City Complaint Portal</title>
+  <style>
+    /* --- 1. BASIC STYLING --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f0f4f8;
+      color: #1e293b;
+    }
+
+    /* --- 2. WELCOME / HERO SCREEN --- */
+    #welcome-screen {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: white;
+    }
+
+    #welcome-screen h1 {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    #welcome-screen p {
+      font-size: 1.25rem;
+      color: #cbd5e1;
+      max-width: 600px;
+      margin-bottom: 30px;
+    }
+
+    .btn-start {
+      background-color: #10b981;
+      color: white;
+      border: none;
+      padding: 15px 36px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-start:hover {
+      background-color: #059669;
+      transform: translateY(-3px);
+    }
+
+    /* --- 3. ISSUES & UPLOAD SCREEN (Hidden Initially) --- */
+    #issues-screen {
+      display: none; /* Hidden until "Get Started" is clicked */
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 30px 20px 120px 20px; /* Extra bottom padding for upload bar */
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 12px;
+    }
+
+    .btn-back {
+      background: #e2e8f0;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Grid of Issue Cards */
+    .issues-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .issue-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s;
+    }
+
+    .issue-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .issue-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #cbd5e1;
+    }
+
+    .issue-info {
+      padding: 15px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .issue-info h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .issue-info p {
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    /* --- 4. BOTTOM UPLOAD BAR & ICON --- */
+    .bottom-upload-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: white;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+    }
+
+    .upload-icon-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 2px dashed #3b82f6;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .upload-icon-btn:hover {
+      background: #dbeafe;
+    }
+
+    .bottom-upload-bar input[type="text"] {
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      width: 260px;
+      font-size: 0.95rem;
+    }
+
+    .btn-submit {
+      background: #1d4ed8;
+      color: white;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      background: #1e40af;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- SECTION 1: WELCOME SCREEN & SLOGAN         -->
+  <!-- ========================================== -->
+  <section id="welcome-screen">
+    <h1>🏙️ CivicPulse Smart City</h1>
+    <p>"Cleaner Streets, Brighter Lights, Smarter Tomorrow — Your Voice Builds Our City."</p>
+    <button class="btn-start" onclick="openIssuesPage()">Get Started →</button>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- SECTION 2: ISSUES GALLERY & BOTTOM UPLOAD  -->
+  <!-- ========================================== -->
+  <section id="issues-screen">
+    <header>
+      <h2>📢 Reported City Issues</h2>
+      <button class="btn-back" onclick="goBackHome()">← Back to Home</button>
+    </header>
+
+    <!-- Cards Container -->
+    <div class="issues-grid" id="issues-list">
+      <!-- Sample Issue 1 -->
+      <div class="issue-card">
+        <img src="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=600&q=80" alt="Pothole on Main Road">
+        <div class="issue-info">
+          <span class="badge">Road & Traffic</span>
+          <h3>Deep Pothole near Sector 4</h3>
+          <p>Large pothole causing traffic slowdown near the main signal.</p>
+        </div>
+      </div>
+
+      <!-- Sample Issue 2 -->
+      <div class="issue-card">
+        <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=600&q=80" alt="Garbage Overflow">
+        <div class="issue-info">
+          <span class="badge">Sanitation</span>
+          <h3>Garbage Bin Overflow</h3>
+          <p>Waste has not been collected for 3 days at MG Park corner.</p>
+        </div>
+      </div>
+
+      <!-- Sample Issue 3 -->
+      <div class="issue-card">
+        <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=600&q=80" alt="Broken Streetlight">
+        <div class="issue-info">
+          <span class="badge">Electricity</span>
+          <h3>Broken Streetlight</h3>
+          <p>Streetlights flickering and dark along 5th Cross Avenue.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed Upload Icon & Input at Bottom -->
+    <div class="bottom-upload-bar">
+      <!-- Hidden file input triggered by clicking the Upload Icon label -->
+      <input type="file" id="image-upload" accept="image/*" hidden onchange="previewFileName()" />
+      
+      <label for="image-upload" class="upload-icon-btn">
+        <!-- SVG Upload Icon -->
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>
+        </svg>
+        <span id="upload-label">Upload Photo</span>
+      </label>
+
+      <input type="text" id="issue-title" placeholder="Describe the city issue..." />
+      <button class="btn-submit" onclick="addNewIssue()">Post Issue</button>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT LOGIC                           -->
+  <!-- ========================================== -->
+  <script>
+    // 1. Switch from Welcome Screen to Issues Screen
+    function openIssuesPage() {
+      document.getElementById('welcome-screen').style.display = 'none';
+      document.getElementById('issues-screen').style.display = 'block';
+    }
+
+    // 2. Go back to Welcome Screen
+    function goBackHome() {
+      document.getElementById('issues-screen').style.display = 'none';
+      document.getElementById('welcome-screen').style.display = 'flex';
+    }
+
+    // 3. Update Upload Icon text when user picks an image
+    function previewFileName() {
+      const fileInput = document.getElementById('image-upload');
+      const label = document.getElementById('upload-label');
+      if (fileInput.files.length > 0) {
+        label.textContent = "📷 Photo Selected";
+      }
+    }
+
+    // 4. Add the uploaded photo + description as a new card
+    function addNewIssue() {
+      const fileInput = document.getElementById('image-upload');
+      const titleInput = document.getElementById('issue-title');
+      const issuesList = document.getElementById('issues-list');
+
+      if (!titleInput.value.trim()) {
+        alert("Please write a short description of the issue!");
+        return;
+      }
+
+      // Use uploaded image OR a default placeholder image if none selected
+      let imageURL = "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=600&q=80";
+      if (fileInput.files && fileInput.files[0]) {
+        imageURL = URL.createObjectURL(fileInput.files[0]);
+      }
+
+      // Create new HTML card
+      const newCard = document.createElement('div');
+      newCard.className = 'issue-card';
+      newCard.innerHTML = `
+        <img src="${imageURL}" alt="Citizen Issue">
+        <div class="issue-info">
+          <span class="badge">New Citizen Report</span>
+          <h3>${titleInput.value}</h3>
+          <p>Just reported by a citizen via Smart City Portal.</p>
+        </div>
+      `;
+
+      // Add new card to the top of the grid
+      issuesList.prepend(newCard);
+
+      // Reset inputs
+      titleInput.value = "";
+      fileInput.value = "";
+      document.getElementById('upload-label').textContent = "Upload Photo";
+    }
+  </script>
+
+</body>
+</html>
